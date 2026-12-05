@@ -35,6 +35,8 @@
   --tag-life-bg:  #e6f5ea;  --tag-life-text:  #3d9a50;
   --tag-other-bg: #eef2f6;  --tag-other-text: #6b7b8c;
 
+  --pin: #f2b33d;            /* 釘選的卡片上緣顏色（金黃） */
+
   --radius: 12px;            /* 圓角大小 */
   --shadow: 0 2px 8px rgba(74, 159, 224, 0.12);
 }
@@ -71,6 +73,8 @@
   --tag-work-bg:  #2e2645;  --tag-work-text:  #b39ddb;
   --tag-life-bg:  #1f3a2a;  --tag-life-text:  #7fcf8f;
   --tag-other-bg: #26333f;  --tag-other-text: #9fb0bf;
+
+  --pin: #d9a234;
 
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
@@ -368,6 +372,71 @@ select:focus {
 .memo-card.editing {
   background-color: var(--primary-light);
   outline: 2px solid var(--primary);
+}
+
+/* 卡片最上面一列：分類標籤在左、釘選按鈕在右 */
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+/* 釘選按鈕：沒釘選時半透明、灰階 */
+.pin-btn {
+  background: none;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 2px;
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.pin-btn:hover {
+  opacity: 0.8;
+  transform: scale(1.15);
+}
+
+/* 釘選的卡片：上緣變金黃色，圖釘變成彩色 */
+.memo-card.pinned {
+  border-top-color: var(--pin);
+}
+
+.memo-card.pinned .pin-btn {
+  opacity: 1;
+  filter: none;
+}
+
+/* 標題列：勾選框 + 標題 */
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.title-row .memo-title {
+  margin-bottom: 0;
+}
+
+.memo-check {
+  width: 18px;          /* 蓋過前面 input 的 width: 100% */
+  height: 18px;
+  padding: 0;
+  flex-shrink: 0;       /* 標題很長時，勾選框不要被擠扁 */
+  cursor: pointer;
+  accent-color: var(--primary); /* 勾選後的顏色用主色 */
+}
+
+/* 已完成的卡片：標題和內容加刪除線、變淡 */
+.memo-card.done .memo-title,
+.memo-card.done .memo-content {
+  text-decoration: line-through;
+  color: var(--text-light);
+}
+
+.memo-card.done .memo-content {
+  opacity: 0.7;
 }
 
 /* 編輯過的備忘錄，時間後面加上「（已編輯）」 */

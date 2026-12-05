@@ -174,17 +174,55 @@ function createMemoCard(memo) {
     card.classList.add("editing");
   }
 
+  // ★ 第二版：釘選、完成的卡片加上對應的樣式
+  // classList.toggle(名稱, 條件)：條件成立就加上 class，不成立就移除
+  card.classList.toggle("pinned", memo.pinned === true);
+  card.classList.toggle("done", memo.done === true);
+
   // ★ 第二版：分類標籤，class 例如 "tag tag-study"，顏色由 CSS 決定
   const categoryId = getCategoryId(memo);
   const tag = document.createElement("span");
   tag.className = "tag tag-" + categoryId;
   tag.textContent = getCategory(categoryId).name;
 
+  // ★ 第二版：釘選按鈕
+  const pinBtn = document.createElement("button");
+  pinBtn.className = "btn pin-btn";
+  pinBtn.textContent = "📌";
+  const pinLabel = memo.pinned ? "取消釘選" : "釘選到最上面";
+  pinBtn.title = pinLabel;
+  pinBtn.setAttribute("aria-label", pinLabel);
+  pinBtn.addEventListener("click", function () {
+    togglePin(memo.id);
+  });
+
+  // 卡片最上面一列：標籤 + 釘選按鈕
+  const cardTop = document.createElement("div");
+  cardTop.className = "card-top";
+  cardTop.append(tag, pinBtn);
+
+  // ★ 第二版：完成勾選框
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.className = "memo-check";
+  checkbox.checked = memo.done === true;
+  checkbox.title = "標記為完成";
+  checkbox.setAttribute("aria-label", `標記「${memo.title}」為完成`);
+  // checkbox 用 "change" 事件：勾選狀態改變時觸發
+  checkbox.addEventListener("change", function () {
+    toggleDone(memo.id);
+  });
+
   const title = document.createElement("h3");
   title.className = "memo-title";
   // 用 textContent 而不是 innerHTML：
   // 就算使用者輸入 <script> 之類的文字，也只會當成純文字顯示，比較安全
   title.textContent = memo.title;
+
+  // 標題列：勾選框 + 標題
+  const titleRow = document.createElement("div");
+  titleRow.className = "title-row";
+  titleRow.append(checkbox, title);
 
   const content = document.createElement("p");
   content.className = "memo-content";
@@ -228,7 +266,7 @@ function createMemoCard(memo) {
   // 把元素一層一層組裝起來
   actions.append(editBtn, deleteBtn);
   footer.append(time, actions);
-  card.append(tag, title, content, footer);
+  card.append(cardTop, titleRow, content, footer);
 
   return card;
 }
@@ -244,7 +282,9 @@ function renderMemos() {
   renderCategoryFilter();
 
   // ★ 第二版：先篩選出符合「分類」和「搜尋」的備忘錄，只顯示這些
-  const visibleMemos = memos.filter(matchesFilter);
+  // ★ 第二版：再排序（釘選 → 未完成 → 已完成）
+  // filter 會產生「新陣列」，所以 sort 不會打亂 memos 本身的順序
+  const visibleMemos = memos.filter(matchesFilter).sort(compareMemos);
 
   visibleMemos.forEach(function (memo) {
     memoList.appendChild(createMemoCard(memo));
@@ -291,6 +331,54 @@ function matchesFilter(memo) {
 
   // 標題「或」內容有包含，就算符合
   return inTitle || inContent;
+}
+
+// =========================================
+// ★ 第二版
+// 5-2. 排序規則：釘選的在前面；同一組裡，未完成的在已完成前面
+//    sort 會一直拿兩筆（a、b）來問這個函式：
+//      回傳負數 → a 排前面；正數 → b 排前面；0 → 維持原本順序
+// =========================================
+function compareMemos(a, b) {
+  // 舊資料沒有 pinned / done 欄位（undefined），用 === true 一律當成 false
+  const aPinned = a.pinned === true;
+  const bPinned = b.pinned === true;
+  if (aPinned !== bPinned) {
+    return aPinned ? -1 : 1;
+  }
+
+  const aDone = a.done === true;
+  const bDone = b.done === true;
+  if (aDone !== bDone) {
+    return aDone ? 1 : -1;
+  }
+
+  // 釘選和完成狀態都一樣 → 維持原本「最新的在前面」的順序
+  return 0;
+}
+
+// =========================================
+// ★ 第二版
+// 5-3. 切換釘選 / 完成
+// =========================================
+function togglePin(id) {
+  const memo = memos.find(function (m) {
+    return m.id === id;
+  });
+  memo.pinned = !memo.pinned; // ! 是「反過來」：true ↔ false
+
+  saveMemos();
+  renderMemos();
+}
+
+function toggleDone(id) {
+  const memo = memos.find(function (m) {
+    return m.id === id;
+  });
+  memo.done = !memo.done;
+
+  saveMemos();
+  renderMemos();
 }
 
 // ★ 第二版：搜尋框每輸入一個字，就重新篩選一次
