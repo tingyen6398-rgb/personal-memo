@@ -88,7 +88,8 @@ label {
 }
 
 input,
-textarea {
+textarea,
+select {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -99,8 +100,14 @@ textarea {
 }
 
 /* 點進輸入框時，邊框變藍色 */
+select {
+  background-color: white;
+  cursor: pointer;
+}
+
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-light);
@@ -205,6 +212,50 @@ textarea:focus {
   width: 260px; /* 蓋過前面 input 的 width: 100% */
   background-color: var(--card);
 }
+
+/* 分類篩選按鈕列 */
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-btn {
+  background-color: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px; /* 很大的圓角 → 膠囊形狀 */
+  padding: 4px 14px;
+  font-size: 0.9rem;
+}
+
+.filter-btn:hover {
+  border-color: var(--primary);
+}
+
+/* 目前選中的分類 */
+.filter-btn.active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+/* 卡片上的分類標籤 */
+.tag {
+  align-self: flex-start; /* 不要被撐滿整個寬度 */
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+/* 每個分類的顏色（class 名稱對應 CATEGORIES 裡的 id） */
+.tag-study { background-color: #e3f1fc; color: #2f86c9; }
+.tag-work  { background-color: #efe8fa; color: #7e57c2; }
+.tag-life  { background-color: #e6f5ea; color: #3d9a50; }
+.tag-other { background-color: #eef2f6; color: #6b7b8c; }
 .memo-list {
   display: grid;
   /* 每張卡片至少 250px 寬，空間夠就自動多排幾欄 */

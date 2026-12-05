@@ -11,6 +11,23 @@ const memoList = document.getElementById("memo-list");
 const emptyMessage = document.getElementById("empty-message");
 const searchInput = document.getElementById("search-input"); // ★ 第二版：搜尋
 const memoCount = document.getElementById("memo-count");     // ★ 第二版：搜尋
+const categorySelect = document.getElementById("memo-category");    // ★ 第二版：分類
+const categoryFilter = document.getElementById("category-filter");  // ★ 第二版：分類
+
+// =========================================
+// ★ 第二版：分類清單（只在這裡定義一次）
+//   下拉選單、篩選按鈕都根據這個陣列產生
+//   id 用英文，對應 CSS 的顏色 class（例如 tag-study）；name 是畫面上顯示的文字
+// =========================================
+const CATEGORIES = [
+  { id: "study", name: "課業" },
+  { id: "work", name: "工作" },
+  { id: "life", name: "生活" },
+  { id: "other", name: "其他" },
+];
+
+// 沒有選分類（或舊資料沒有分類）時，一律當作「其他」
+const DEFAULT_CATEGORY = "other";
 
 // =========================================
 // 2. 資料：用陣列存放所有備忘錄
@@ -30,6 +47,9 @@ let editingId = null;
 // ★ 第二版：目前的搜尋關鍵字（空字串代表沒有在搜尋）
 //   只影響「顯示哪些」，不會改到 memos 本身，所以不用存進 localStorage
 let searchKeyword = "";
+
+// ★ 第二版：目前篩選的分類，"all" 代表全部
+let currentCategory = "all";
 
 // =========================================
 // 2-1. 從 localStorage 讀取資料
@@ -72,6 +92,77 @@ function formatDate(date) {
 }
 
 // =========================================
+// ★ 第二版：分類相關的工具函式
+// =========================================
+
+// 取得一筆備忘錄的分類 id
+// 舊資料沒有 category 欄位，或分類已經不存在清單裡，就當作「其他」
+function getCategoryId(memo) {
+  if (getCategory(memo.category)) {
+    return memo.category;
+  }
+  return DEFAULT_CATEGORY;
+}
+
+// 用 id 找出分類物件，例如 "study" → { id: "study", name: "課業" }
+function getCategory(id) {
+  return CATEGORIES.find(function (c) {
+    return c.id === id;
+  });
+}
+
+// 根據 CATEGORIES 產生表單裡的下拉選單選項（網頁打開時執行一次）
+function renderCategoryOptions() {
+  CATEGORIES.forEach(function (category) {
+    const option = document.createElement("option");
+    option.value = category.id;
+    option.textContent = category.name;
+    // defaultSelected：預設選中的選項，form.reset() 時也會回到這個選項
+    if (category.id === DEFAULT_CATEGORY) {
+      option.defaultSelected = true;
+    }
+    categorySelect.appendChild(option);
+  });
+}
+
+// 產生分類篩選按鈕，例如「全部 (5)」「課業 (2)」
+function renderCategoryFilter() {
+  categoryFilter.innerHTML = "";
+
+  // 在 CATEGORIES 前面加上「全部」，組成按鈕清單
+  // ...CATEGORIES 是「展開運算子」，把陣列裡的每一項攤開放進新陣列
+  const buttons = [{ id: "all", name: "全部" }, ...CATEGORIES];
+
+  buttons.forEach(function (category) {
+    // 計算這個分類有幾筆
+    let count;
+    if (category.id === "all") {
+      count = memos.length;
+    } else {
+      count = memos.filter(function (memo) {
+        return getCategoryId(memo) === category.id;
+      }).length;
+    }
+
+    const btn = document.createElement("button");
+    btn.className = "btn filter-btn";
+    btn.textContent = `${category.name} (${count})`;
+
+    // 目前選中的分類，加上 active 樣式
+    if (category.id === currentCategory) {
+      btn.classList.add("active");
+    }
+
+    btn.addEventListener("click", function () {
+      currentCategory = category.id;
+      renderMemos();
+    });
+
+    categoryFilter.appendChild(btn);
+  });
+}
+
+// =========================================
 // 4. 建立一張備忘錄卡片（回傳一個 <article> 元素）
 // =========================================
 function createMemoCard(memo) {
@@ -82,6 +173,12 @@ function createMemoCard(memo) {
   if (memo.id === editingId) {
     card.classList.add("editing");
   }
+
+  // ★ 第二版：分類標籤，class 例如 "tag tag-study"，顏色由 CSS 決定
+  const categoryId = getCategoryId(memo);
+  const tag = document.createElement("span");
+  tag.className = "tag tag-" + categoryId;
+  tag.textContent = getCategory(categoryId).name;
 
   const title = document.createElement("h3");
   title.className = "memo-title";
@@ -131,7 +228,7 @@ function createMemoCard(memo) {
   // 把元素一層一層組裝起來
   actions.append(editBtn, deleteBtn);
   footer.append(time, actions);
-  card.append(title, content, footer);
+  card.append(tag, title, content, footer);
 
   return card;
 }
@@ -143,35 +240,46 @@ function renderMemos() {
   // 先清空列表，再根據資料重新產生
   memoList.innerHTML = "";
 
-  // ★ 第二版：先篩選出符合搜尋關鍵字的備忘錄，只顯示這些
-  const visibleMemos = memos.filter(matchesSearch);
+  // ★ 第二版：分類按鈕上的數字會變，所以每次都重新產生
+  renderCategoryFilter();
+
+  // ★ 第二版：先篩選出符合「分類」和「搜尋」的備忘錄，只顯示這些
+  const visibleMemos = memos.filter(matchesFilter);
 
   visibleMemos.forEach(function (memo) {
     memoList.appendChild(createMemoCard(memo));
   });
 
   // ★ 第二版：顯示筆數
-  if (searchKeyword === "") {
-    memoCount.textContent = `共 ${memos.length} 筆`;
-  } else {
+  const isFiltering = searchKeyword !== "" || currentCategory !== "all";
+  if (isFiltering) {
     memoCount.textContent = `找到 ${visibleMemos.length} / ${memos.length} 筆`;
+  } else {
+    memoCount.textContent = `共 ${memos.length} 筆`;
   }
 
-  // 列表是空的時候，顯示提示文字（分成兩種情況）
+  // 列表是空的時候，顯示提示文字（分成三種情況）
   if (memos.length === 0) {
     emptyMessage.textContent = "目前還沒有備忘錄，新增第一筆吧！";
-  } else if (visibleMemos.length === 0) {
+  } else if (searchKeyword !== "") {
     emptyMessage.textContent = `找不到包含「${searchKeyword}」的備忘錄`;
+  } else {
+    emptyMessage.textContent = "這個分類還沒有備忘錄";
   }
   emptyMessage.hidden = visibleMemos.length > 0;
 }
 
 // =========================================
 // ★ 第二版
-// 5-1. 判斷一筆備忘錄是否符合搜尋關鍵字
+// 5-1. 判斷一筆備忘錄是否要顯示：分類「而且」搜尋都要符合
 // =========================================
-function matchesSearch(memo) {
-  // 沒有輸入關鍵字 → 全部都符合
+function matchesFilter(memo) {
+  // 選了某個分類，但這筆不是那個分類 → 不顯示
+  if (currentCategory !== "all" && getCategoryId(memo) !== currentCategory) {
+    return false;
+  }
+
+  // 沒有輸入關鍵字 → 符合
   if (searchKeyword === "") {
     return true;
   }
@@ -225,6 +333,7 @@ function startEdit(memo) {
 
   titleInput.value = memo.title;
   contentInput.value = memo.content;
+  categorySelect.value = getCategoryId(memo); // ★ 第二版：分類
 
   // 切換表單的文字和按鈕
   formTitle.textContent = "編輯備忘錄";
@@ -265,6 +374,7 @@ form.addEventListener("submit", function (event) {
   // trim() 會去掉前後的空白
   const title = titleInput.value.trim();
   const content = contentInput.value.trim();
+  const category = categorySelect.value; // ★ 第二版：分類
 
   // 只輸入空白的話，不處理
   if (title === "" || content === "") {
@@ -280,6 +390,7 @@ form.addEventListener("submit", function (event) {
     });
     memo.title = title;
     memo.content = content;
+    memo.category = category; // ★ 第二版：分類
     memo.updatedAt = formatDate(new Date());
 
     saveMemos();
@@ -292,6 +403,7 @@ form.addEventListener("submit", function (event) {
     id: Date.now(), // 用目前時間的毫秒數當作唯一編號
     title: title,
     content: content,
+    category: category, // ★ 第二版：分類
     createdAt: formatDate(new Date()),
   };
 
@@ -302,6 +414,11 @@ form.addEventListener("submit", function (event) {
   searchInput.value = "";
   searchKeyword = "";
 
+  // ★ 第二版：如果正在看別的分類，切回「全部」，新的這筆才看得到
+  if (currentCategory !== "all" && currentCategory !== category) {
+    currentCategory = "all";
+  }
+
   saveMemos();   // 資料有變動，就存起來
   renderMemos();
 
@@ -311,6 +428,7 @@ form.addEventListener("submit", function (event) {
 });
 
 // =========================================
-// 10. 網頁一打開，根據讀取到的資料畫出列表
+// 10. 網頁一打開：產生分類選項，再根據讀取到的資料畫出列表
 // =========================================
+renderCategoryOptions(); // ★ 第二版：分類
 renderMemos();

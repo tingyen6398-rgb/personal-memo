@@ -26,6 +26,10 @@
         <label for="memo-title">標題</label>
         <input type="text" id="memo-title" placeholder="例如：資料庫期中考" required>
 
+        <label for="memo-category">分類</label>
+        <!-- 選項由 JavaScript 根據 CATEGORIES 陣列產生 -->
+        <select id="memo-category"></select>
+
         <label for="memo-content">內容</label>
         <textarea id="memo-content" rows="4" placeholder="寫下你的備忘內容..." required></textarea>
 
@@ -45,6 +49,9 @@
         <!-- type="search" 在大部分瀏覽器會自動出現「✕」清除按鈕 -->
         <input type="search" id="search-input" class="search-input" placeholder="🔍 搜尋標題或內容...">
       </div>
+
+      <!-- 分類篩選按鈕，由 JavaScript 產生 -->
+      <div id="category-filter" class="category-filter"></div>
 
       <!-- 卡片由 js/app.js 自動產生，放進這個 div 裡 -->
       <div id="memo-list" class="memo-list"></div>
