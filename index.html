@@ -37,51 +37,10 @@
     <section>
       <h2 class="list-title">我的備忘錄</h2>
 
-      <!-- 第 3 步之後，這裡的卡片會改由 JavaScript 自動產生 -->
-      <div id="memo-list" class="memo-list">
+      <!-- 卡片由 js/app.js 自動產生，放進這個 div 裡 -->
+      <div id="memo-list" class="memo-list"></div>
 
-        <!-- 範例卡片 1 -->
-        <article class="memo-card">
-          <h3 class="memo-title">資料庫期中考</h3>
-          <p class="memo-content">複習 SQL 的 JOIN 和 GROUP BY，第 3 到 6 章。</p>
-          <div class="memo-footer">
-            <span class="memo-time">2026/12/05 14:30</span>
-            <div class="memo-actions">
-              <button class="btn btn-small btn-edit">編輯</button>
-              <button class="btn btn-small btn-delete">刪除</button>
-            </div>
-          </div>
-        </article>
-
-        <!-- 範例卡片 2 -->
-        <article class="memo-card">
-          <h3 class="memo-title">買東西</h3>
-          <p class="memo-content">牛奶、雞蛋、筆記本</p>
-          <div class="memo-footer">
-            <span class="memo-time">2026/12/04 09:15</span>
-            <div class="memo-actions">
-              <button class="btn btn-small btn-edit">編輯</button>
-              <button class="btn btn-small btn-delete">刪除</button>
-            </div>
-          </div>
-        </article>
-
-        <!-- 範例卡片 3 -->
-        <article class="memo-card">
-          <h3 class="memo-title">作品集點子</h3>
-          <p class="memo-content">做完備忘錄之後，可以試試看天氣查詢網頁，練習串接 API。</p>
-          <div class="memo-footer">
-            <span class="memo-time">2026/12/03 21:00</span>
-            <div class="memo-actions">
-              <button class="btn btn-small btn-edit">編輯</button>
-              <button class="btn btn-small btn-delete">刪除</button>
-            </div>
-          </div>
-        </article>
-
-      </div>
-
-      <!-- 沒有任何備忘錄時顯示的提示（目前先隱藏） -->
+      <!-- 沒有任何備忘錄時顯示的提示（由 JavaScript 控制顯示或隱藏） -->
       <p id="empty-message" class="empty-message" hidden>目前還沒有備忘錄，新增第一筆吧！</p>
     </section>
 
@@ -91,5 +50,7 @@
     <p>© 2026 Personal Memo · Made with HTML, CSS &amp; JavaScript</p>
   </footer>
 
+  <!-- 引入 JavaScript。放在 body 最後面，確保上面的 HTML 都已經載入 -->
+  <script src="js/app.js"></script>
 </body>
 </html>
