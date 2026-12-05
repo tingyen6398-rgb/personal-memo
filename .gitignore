@@ -1,0 +1,12 @@
+# 作業系統產生的檔案
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 編輯器設定
+.vscode/
+.idea/
+
+# 暫存與記錄檔
+*.log
+*.tmp

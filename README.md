@@ -1,0 +1,45 @@
+# 📝 個人備忘錄 Personal Memo
+
+一個用 HTML、CSS、JavaScript 製作的個人備忘錄網頁，資料存在瀏覽器的 localStorage，不需要後端。
+
+## 🔗 線上 Demo
+
+（上線後補上 GitHub Pages 連結）
+
+## ✨ 功能
+
+- [ ] 新增備忘錄
+- [ ] 顯示備忘錄列表
+- [ ] 編輯備忘錄
+- [ ] 刪除備忘錄
+- [ ] 使用 localStorage 保存資料
+- [ ] 記錄建立時間
+
+## 🛠 使用技術
+
+- HTML5
+- CSS3（Flexbox / Grid、RWD）
+- JavaScript（ES6）
+- localStorage
+- GitHub Pages
+
+## 📂 檔案結構
+
+```
+personal-memo/
+├── index.html
+├── css/
+│   └── style.css
+├── js/
+│   └── app.js
+└── README.md
+```
+
+## 🚀 如何在本機執行
+
+1. 下載或 clone 這個專案
+2. 用瀏覽器開啟 `index.html`，或使用 VS Code 的 Live Server 擴充套件
+
+## 📚 學習心得
+
+（開發完成後補上）
