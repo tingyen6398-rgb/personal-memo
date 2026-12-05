@@ -516,8 +516,180 @@ form.addEventListener("submit", function (event) {
 });
 
 // =========================================
+// ★ 第二版：匯出 / 匯入備份
+// 9-1. 匯出：把 memos 存成 JSON 檔案下載
+// =========================================
+const exportBtn = document.getElementById("export-btn");
+const importBtn = document.getElementById("import-btn");
+const importFile = document.getElementById("import-file");
+
+exportBtn.addEventListener("click", function () {
+  if (memos.length === 0) {
+    alert("目前沒有備忘錄可以匯出");
+    return;
+  }
+
+  // 備份檔的內容：除了備忘錄，也記錄是哪個 App、什麼時候匯出的
+  const backup = {
+    app: "personal-memo",
+    version: 1,
+    exportedAt: formatDate(new Date()),
+    memos: memos,
+  };
+
+  // JSON.stringify 的第三個參數 2：每層縮排 2 個空格，讓檔案打開來比較好讀
+  const json = JSON.stringify(backup, null, 2);
+
+  // Blob：在瀏覽器裡建立一個「檔案內容」
+  const blob = new Blob([json], { type: "application/json" });
+  // 幫這個 Blob 產生一個暫時的網址
+  const url = URL.createObjectURL(blob);
+
+  // 檔名加上日期，例如 personal-memo-backup-20261205.json
+  // replace(/\D/g, "")：把不是數字的字元全部拿掉
+  const date = formatDate(new Date()).slice(0, 10).replace(/\D/g, "");
+
+  // 建立一個看不見的 <a download> 連結，用程式幫使用者點一下，就會開始下載
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `personal-memo-backup-${date}.json`;
+  link.click();
+
+  // 稍等一下再釋放暫時網址佔用的記憶體（太早釋放，有些瀏覽器會下載失敗）
+  setTimeout(function () {
+    URL.revokeObjectURL(url);
+  }, 1000);
+});
+
+// =========================================
+// ★ 第二版
+// 9-2. 匯入：讀取備份檔，合併到目前的資料
+// =========================================
+
+// 按「匯入備份」→ 幫使用者點那個隱藏的選檔元素
+importBtn.addEventListener("click", function () {
+  importFile.click();
+});
+
+// 選好檔案後觸發
+// async：這個函式裡面可以用 await，等待「讀檔」這種需要時間的工作完成
+importFile.addEventListener("change", async function () {
+  const file = importFile.files[0];
+
+  // 清空選擇，這樣下次選「同一個檔案」也會觸發 change
+  importFile.value = "";
+
+  if (!file) {
+    return; // 使用者按了取消
+  }
+
+  let data;
+  try {
+    const text = await file.text(); // 讀出檔案的文字內容
+    data = JSON.parse(text);
+  } catch (error) {
+    alert("無法讀取這個檔案，請確認它是本網站匯出的 JSON 備份檔。");
+    return;
+  }
+
+  // 支援兩種格式：本網站匯出的 { memos: [...] }，或直接是一個陣列 [...]
+  const items = Array.isArray(data) ? data : data && data.memos;
+  if (!Array.isArray(items)) {
+    alert("檔案格式不正確：找不到備忘錄資料。");
+    return;
+  }
+
+  // 逐筆檢查，只留下格式正確的
+  const validMemos = [];
+  items.forEach(function (item, index) {
+    const memo = normalizeMemo(item, index);
+    if (memo !== null) {
+      validMemos.push(memo);
+    }
+  });
+
+  if (validMemos.length === 0) {
+    alert("檔案裡沒有可以匯入的備忘錄。");
+    return;
+  }
+
+  if (!confirm(`要從備份檔匯入 ${validMemos.length} 筆備忘錄嗎？\n\n已經存在的備忘錄會略過，不會覆蓋或刪除目前的資料。`)) {
+    return;
+  }
+
+  // 用 id 判斷重複。Set 是「不重複的集合」，用 has() 查詢很快
+  const existingIds = new Set(memos.map(function (m) {
+    return m.id;
+  }));
+
+  let added = 0;
+  let skipped = 0;
+  validMemos.forEach(function (memo) {
+    if (existingIds.has(memo.id)) {
+      skipped++;
+    } else {
+      memos.push(memo);
+      existingIds.add(memo.id);
+      added++;
+    }
+  });
+
+  // id 是建立時的時間（毫秒），由大到小排 → 最新的在前面
+  memos.sort(function (a, b) {
+    return b.id - a.id;
+  });
+
+  saveMemos();
+  renderMemos();
+
+  let message = `匯入完成！新增了 ${added} 筆備忘錄。`;
+  if (skipped > 0) {
+    message += `\n有 ${skipped} 筆已經存在，所以略過。`;
+  }
+  if (validMemos.length < items.length) {
+    message += `\n有 ${items.length - validMemos.length} 筆資料格式不正確，所以略過。`;
+  }
+  alert(message);
+});
+
+// 檢查並整理一筆匯入的資料
+//   格式不對 → 回傳 null（略過這筆）
+//   格式正確 → 回傳一筆「乾淨」的備忘錄，只保留我們認得的欄位
+// 為什麼要檢查？因為檔案是從外部來的，可能被修改過或格式不對。
+// 「不要信任外部輸入」是寫程式很重要的原則。
+function normalizeMemo(item, index) {
+  // typeof：檢查資料型別
+  if (typeof item !== "object" || item === null) {
+    return null;
+  }
+  if (typeof item.title !== "string" || typeof item.content !== "string") {
+    return null;
+  }
+  if (item.title.trim() === "" || item.content.trim() === "") {
+    return null;
+  }
+
+  const memo = {
+    // 沒有 id 的話，用現在時間產生一個（加上 index 避免同一毫秒重複）
+    id: typeof item.id === "number" ? item.id : Date.now() + index,
+    title: item.title,
+    content: item.content,
+    category: getCategory(item.category) ? item.category : DEFAULT_CATEGORY,
+    createdAt: typeof item.createdAt === "string" ? item.createdAt : formatDate(new Date()),
+    pinned: item.pinned === true,
+    done: item.done === true,
+  };
+
+  if (typeof item.updatedAt === "string") {
+    memo.updatedAt = item.updatedAt;
+  }
+
+  return memo;
+}
+
+// =========================================
 // ★ 第二版：深色模式
-// 9-1. 主題切換
+// 9-3. 主題切換
 //    （網頁一打開時的主題，已經由 index.html <head> 裡的小段程式設定好了）
 // =========================================
 const themeToggle = document.getElementById("theme-toggle");

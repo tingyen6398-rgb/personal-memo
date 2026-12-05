@@ -79,6 +79,18 @@
       <p id="empty-message" class="empty-message" hidden>目前還沒有備忘錄，新增第一筆吧！</p>
     </section>
 
+    <!-- ===== 資料備份 ===== -->
+    <section class="backup-card">
+      <h2>資料備份</h2>
+      <p class="backup-hint">備忘錄只存在這個瀏覽器裡。換電腦、換瀏覽器或清除瀏覽器資料之前，記得先匯出備份。</p>
+      <div class="backup-actions">
+        <button type="button" id="export-btn" class="btn btn-secondary">💾 匯出備份</button>
+        <button type="button" id="import-btn" class="btn btn-secondary">📂 匯入備份</button>
+        <!-- 真正選檔案的元素。它很難美化，所以隱藏起來，改由上面的按鈕觸發 -->
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
   </main>
 
   <footer class="footer">
