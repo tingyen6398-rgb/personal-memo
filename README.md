@@ -4,7 +4,7 @@
 
 ## 🔗 線上 Demo
 
-（上線後補上 GitHub Pages 連結）
+👉 https://tingyen6398-rgb.github.io/personal-memo/
 
 ## ✨ 功能
 
