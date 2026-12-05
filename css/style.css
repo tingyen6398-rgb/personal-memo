@@ -1,19 +1,78 @@
 /* =========================================
    1. 顏色與共用設定（CSS 變數）
-   之後想換顏色，只要改這裡就好
+   所有顏色都集中在這裡，下面的樣式只用變數，不寫死顏色
    ========================================= */
+
+/* ----- 淺色主題（預設） ----- */
 :root {
+  color-scheme: light;       /* 告訴瀏覽器：捲軸、表單元件也用淺色 */
+
   --primary: #4a9fe0;        /* 主色：淺藍 */
-  --primary-dark: #2f86c9;   /* 滑鼠移上去時用的深一點的藍 */
+  --primary-hover: #2f86c9;  /* 主色按鈕被滑鼠移上去時 */
   --primary-light: #e3f1fc;  /* 很淡的藍，用在背景 */
+  --on-primary: #ffffff;     /* 放在主色上面的文字顏色 */
+
   --bg: #f4f9fe;             /* 網頁背景 */
   --card: #ffffff;           /* 卡片背景 */
+  --input-bg: #ffffff;       /* 輸入框背景 */
   --text: #2c3e50;           /* 主要文字 */
   --text-light: #7f8c9a;     /* 次要文字（時間等） */
   --border: #d6e6f5;         /* 邊框 */
-  --danger: #e57373;         /* 刪除按鈕 */
+
+  --header-start: #6bb6ec;   /* 頁首漸層（起點） */
+  --header-end: #4a9fe0;     /* 頁首漸層（終點） */
+
+  --edit-hover: #cde5f8;     /* 編輯按鈕 hover */
+  --danger: #e57373;         /* 刪除按鈕文字 */
+  --danger-bg: #fdecec;      /* 刪除按鈕背景 */
+  --danger-hover: #fadbdb;   /* 刪除按鈕 hover */
+  --neutral-bg: #eef2f6;     /* 取消按鈕背景 */
+  --neutral-hover: #e1e7ee;  /* 取消按鈕 hover */
+
+  /* 分類標籤：背景色 / 文字色 */
+  --tag-study-bg: #e3f1fc;  --tag-study-text: #2f86c9;
+  --tag-work-bg:  #efe8fa;  --tag-work-text:  #7e57c2;
+  --tag-life-bg:  #e6f5ea;  --tag-life-text:  #3d9a50;
+  --tag-other-bg: #eef2f6;  --tag-other-text: #6b7b8c;
+
   --radius: 12px;            /* 圓角大小 */
   --shadow: 0 2px 8px rgba(74, 159, 224, 0.12);
+}
+
+/* ----- 深色主題 -----
+   <html data-theme="dark"> 時，用這組變數蓋過上面的
+   下面的樣式完全不用改，因為它們用的都是變數 */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #5aaef0;
+  --primary-hover: #7bbff3;  /* 深色背景上，hover 改成「更亮」才明顯 */
+  --primary-light: #1e3a52;
+  --on-primary: #0f1b26;
+
+  --bg: #0f1b26;
+  --card: #172633;
+  --input-bg: #12202c;
+  --text: #e3edf5;
+  --text-light: #8fa3b5;
+  --border: #2a3f52;
+
+  --header-start: #2b6ea3;
+  --header-end: #1d4f7a;
+
+  --edit-hover: #27486a;
+  --danger: #ef8a8a;
+  --danger-bg: #3a2228;
+  --danger-hover: #4a2a31;
+  --neutral-bg: #22323f;
+  --neutral-hover: #2b3d4c;
+
+  --tag-study-bg: #1e3a52;  --tag-study-text: #7bbff3;
+  --tag-work-bg:  #2e2645;  --tag-work-text:  #b39ddb;
+  --tag-life-bg:  #1f3a2a;  --tag-life-text:  #7fcf8f;
+  --tag-other-bg: #26333f;  --tag-other-text: #9fb0bf;
+
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 /* =========================================
@@ -30,13 +89,15 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
+  transition: background-color 0.3s, color 0.3s; /* 切換主題時顏色慢慢變化 */
 }
 
 /* =========================================
    3. 頁首
    ========================================= */
 .header {
-  background: linear-gradient(135deg, #6bb6ec, var(--primary));
+  position: relative; /* 讓主題切換按鈕可以用 absolute 定位在右上角 */
+  background: linear-gradient(135deg, var(--header-start), var(--header-end));
   color: white;
   text-align: center;
   padding: 40px 20px;
@@ -49,6 +110,22 @@ body {
 .subtitle {
   opacity: 0.9;
   margin-top: 4px;
+}
+
+/* 主題切換按鈕（右上角的 🌙 / ☀️） */
+.theme-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%; /* 圓形 */
+  background-color: rgba(255, 255, 255, 0.2); /* 半透明白 */
+  font-size: 1.2rem;
+}
+
+.theme-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.35);
 }
 
 /* =========================================
@@ -92,6 +169,8 @@ textarea,
 select {
   width: 100%;
   padding: 10px 12px;
+  background-color: var(--input-bg);
+  color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 1rem;
@@ -99,12 +178,16 @@ select {
   resize: vertical; /* textarea 只能上下拉 */
 }
 
-/* 點進輸入框時，邊框變藍色 */
+/* placeholder（輸入框裡的灰色提示文字） */
+::placeholder {
+  color: var(--text-light);
+}
+
 select {
-  background-color: white;
   cursor: pointer;
 }
 
+/* 點進輸入框時，邊框變藍色 */
 input:focus,
 textarea:focus,
 select:focus {
@@ -134,24 +217,24 @@ select:focus {
 .btn-primary {
   flex: 1; /* 佔滿剩下的寬度 */
   background-color: var(--primary);
-  color: white;
+  color: var(--on-primary);
   padding: 10px;
   font-size: 1rem;
 }
 
 .btn-primary:hover {
-  background-color: var(--primary-dark);
+  background-color: var(--primary-hover);
 }
 
 .btn-cancel {
-  background-color: #eef2f6;
+  background-color: var(--neutral-bg);
   color: var(--text-light);
   padding: 10px 24px;
   font-size: 1rem;
 }
 
 .btn-cancel:hover {
-  background-color: #e1e7ee;
+  background-color: var(--neutral-hover);
 }
 
 /* 有 hidden 屬性的按鈕要確實隱藏
@@ -167,24 +250,24 @@ select:focus {
 
 .btn-edit {
   background-color: var(--primary-light);
-  color: var(--primary-dark);
+  color: var(--tag-study-text);
 }
 
 .btn-edit:hover {
-  background-color: #cde5f8;
+  background-color: var(--edit-hover);
 }
 
 .btn-delete {
-  background-color: #fdecec;
+  background-color: var(--danger-bg);
   color: var(--danger);
 }
 
 .btn-delete:hover {
-  background-color: #fadbdb;
+  background-color: var(--danger-hover);
 }
 
 /* =========================================
-   7. 備忘錄列表（用 Grid 排成卡片）
+   7. 備忘錄列表
    ========================================= */
 
 /* 標題列：標題靠左、搜尋框靠右 */
@@ -238,7 +321,7 @@ select:focus {
 .filter-btn.active {
   background-color: var(--primary);
   border-color: var(--primary);
-  color: white;
+  color: var(--on-primary);
 }
 
 /* 卡片上的分類標籤 */
@@ -252,10 +335,12 @@ select:focus {
 }
 
 /* 每個分類的顏色（class 名稱對應 CATEGORIES 裡的 id） */
-.tag-study { background-color: #e3f1fc; color: #2f86c9; }
-.tag-work  { background-color: #efe8fa; color: #7e57c2; }
-.tag-life  { background-color: #e6f5ea; color: #3d9a50; }
-.tag-other { background-color: #eef2f6; color: #6b7b8c; }
+.tag-study { background-color: var(--tag-study-bg); color: var(--tag-study-text); }
+.tag-work  { background-color: var(--tag-work-bg);  color: var(--tag-work-text); }
+.tag-life  { background-color: var(--tag-life-bg);  color: var(--tag-life-text); }
+.tag-other { background-color: var(--tag-other-bg); color: var(--tag-other-text); }
+
+/* 卡片排列（用 Grid） */
 .memo-list {
   display: grid;
   /* 每張卡片至少 250px 寬，空間夠就自動多排幾欄 */
@@ -345,6 +430,15 @@ select:focus {
 
   .header h1 {
     font-size: 1.6rem;
+  }
+
+  /* 手機上按鈕小一點，避免壓到標題 */
+  .theme-toggle {
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
   }
 
   .form-card {

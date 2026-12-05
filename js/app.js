@@ -428,7 +428,41 @@ form.addEventListener("submit", function (event) {
 });
 
 // =========================================
+// ★ 第二版：深色模式
+// 9-1. 主題切換
+//    （網頁一打開時的主題，已經由 index.html <head> 裡的小段程式設定好了）
+// =========================================
+const themeToggle = document.getElementById("theme-toggle");
+const THEME_KEY = "personal-memo-theme"; // 要和 index.html 裡用的名稱一樣
+
+// 讀取目前的主題："light" 或 "dark"
+function getTheme() {
+  return document.documentElement.getAttribute("data-theme");
+}
+
+// 依目前主題更新按鈕：深色時顯示 ☀️（按了變淺色），淺色時顯示 🌙
+function updateThemeButton() {
+  const isDark = getTheme() === "dark";
+  themeToggle.textContent = isDark ? "☀️" : "🌙";
+  // aria-label 給螢幕閱讀器念的說明；title 是滑鼠移上去的提示
+  const label = isDark ? "切換成淺色模式" : "切換成深色模式";
+  themeToggle.setAttribute("aria-label", label);
+  themeToggle.title = label;
+}
+
+themeToggle.addEventListener("click", function () {
+  // 三元運算子：條件 ? 成立時的值 : 不成立時的值
+  const newTheme = getTheme() === "dark" ? "light" : "dark";
+
+  // document.documentElement 就是 <html> 元素
+  document.documentElement.setAttribute("data-theme", newTheme);
+  localStorage.setItem(THEME_KEY, newTheme); // 記住使用者的選擇
+  updateThemeButton();
+});
+
+// =========================================
 // 10. 網頁一打開：產生分類選項，再根據讀取到的資料畫出列表
 // =========================================
+updateThemeButton(); // ★ 第二版：深色模式
 renderCategoryOptions(); // ★ 第二版：分類
 renderMemos();

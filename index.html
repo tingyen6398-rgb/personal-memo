@@ -5,7 +5,24 @@
   <meta charset="UTF-8">
   <!-- 讓手機正確縮放畫面（RWD 必備） -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 告訴瀏覽器：這個網頁自己有淺色和深色主題，不需要瀏覽器強制轉深色 -->
+  <meta name="color-scheme" content="light dark">
   <title>個人備忘錄</title>
+
+  <!--
+    在 CSS 和畫面出現「之前」就先決定主題。
+    如果等到 app.js（在 body 最後面）才設定，深色模式的使用者
+    會先看到一瞬間的淺色畫面再變暗，稱為「閃爍」（FOUC）。
+  -->
+  <script>
+    (function () {
+      // 優先使用使用者之前的選擇；沒有的話，就跟隨系統設定
+      const saved = localStorage.getItem("personal-memo-theme");
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = saved || (systemDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <!-- 引入 CSS 樣式 -->
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,6 +30,8 @@
 
   <!-- ===== 頁首 ===== -->
   <header class="header">
+    <!-- 主題切換按鈕。圖示和說明文字由 JavaScript 依目前主題設定 -->
+    <button id="theme-toggle" class="btn theme-toggle" type="button"></button>
     <h1>📝 個人備忘錄</h1>
     <p class="subtitle">記下每一個想法</p>
   </header>
