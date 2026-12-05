@@ -12,7 +12,38 @@ const emptyMessage = document.getElementById("empty-message");
 //    每一筆備忘錄是一個物件，例如：
 //    { id: 1733380000000, title: "標題", content: "內容", createdAt: "2026/12/05 14:30" }
 // =========================================
-let memos = [];
+// localStorage 裡用來存資料的「名稱」（像是檔名）
+const STORAGE_KEY = "personal-memos";
+
+// 網頁打開時，從 localStorage 讀取之前存的資料
+let memos = loadMemos();
+
+// =========================================
+// 2-1. 從 localStorage 讀取資料
+// =========================================
+function loadMemos() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  // 第一次使用時還沒有資料，getItem 會回傳 null
+  if (saved === null) {
+    return [];
+  }
+
+  // 用 try...catch 預防資料損壞：如果轉換失敗，就回傳空陣列，網頁才不會壞掉
+  try {
+    return JSON.parse(saved); // 字串 → 陣列
+  } catch (error) {
+    console.error("讀取備忘錄失敗：", error);
+    return [];
+  }
+}
+
+// =========================================
+// 2-2. 把資料存進 localStorage
+// =========================================
+function saveMemos() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(memos)); // 陣列 → 字串
+}
 
 // =========================================
 // 3. 工具函式：把日期轉成「2026/12/05 14:30」的格式
@@ -112,6 +143,7 @@ form.addEventListener("submit", function (event) {
   // unshift：加到陣列最前面，讓最新的排在第一個
   memos.unshift(newMemo);
 
+  saveMemos();   // 資料有變動，就存起來
   renderMemos();
 
   // 清空表單，並把游標移回標題欄
@@ -120,6 +152,6 @@ form.addEventListener("submit", function (event) {
 });
 
 // =========================================
-// 7. 網頁一打開，先畫一次列表
+// 7. 網頁一打開，根據讀取到的資料畫出列表
 // =========================================
 renderMemos();
