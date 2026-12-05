@@ -179,6 +179,32 @@ textarea:focus {
 /* =========================================
    7. 備忘錄列表（用 Grid 排成卡片）
    ========================================= */
+
+/* 標題列：標題靠左、搜尋框靠右 */
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap; /* 空間不夠時自動換行 */
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.list-title {
+  margin-bottom: 0;
+}
+
+.memo-count {
+  font-size: 0.85rem;
+  font-weight: normal;
+  color: var(--text-light);
+  margin-left: 6px;
+}
+
+.search-input {
+  width: 260px; /* 蓋過前面 input 的 width: 100% */
+  background-color: var(--card);
+}
 .memo-list {
   display: grid;
   /* 每張卡片至少 250px 寬，空間夠就自動多排幾欄 */
@@ -272,5 +298,10 @@ textarea:focus {
 
   .form-card {
     padding: 18px;
+  }
+
+  /* 手機上搜尋框改成滿版 */
+  .search-input {
+    width: 100%;
   }
 }

@@ -9,6 +9,8 @@ const submitBtn = document.getElementById("submit-btn");   // ★ 第 5 步新�
 const cancelBtn = document.getElementById("cancel-btn");   // ★ 第 5 步新增
 const memoList = document.getElementById("memo-list");
 const emptyMessage = document.getElementById("empty-message");
+const searchInput = document.getElementById("search-input"); // ★ 第二版：搜尋
+const memoCount = document.getElementById("memo-count");     // ★ 第二版：搜尋
 
 // =========================================
 // 2. 資料：用陣列存放所有備忘錄
@@ -24,6 +26,10 @@ let memos = loadMemos();
 // ★ 第 5 步新增：目前正在編輯哪一筆（存它的 id）
 //   null 代表沒有在編輯，表單是「新增模式」
 let editingId = null;
+
+// ★ 第二版：目前的搜尋關鍵字（空字串代表沒有在搜尋）
+//   只影響「顯示哪些」，不會改到 memos 本身，所以不用存進 localStorage
+let searchKeyword = "";
 
 // =========================================
 // 2-1. 從 localStorage 讀取資料
@@ -137,13 +143,54 @@ function renderMemos() {
   // 先清空列表，再根據資料重新產生
   memoList.innerHTML = "";
 
-  memos.forEach(function (memo) {
+  // ★ 第二版：先篩選出符合搜尋關鍵字的備忘錄，只顯示這些
+  const visibleMemos = memos.filter(matchesSearch);
+
+  visibleMemos.forEach(function (memo) {
     memoList.appendChild(createMemoCard(memo));
   });
 
-  // 沒有任何備忘錄時，顯示提示文字
-  emptyMessage.hidden = memos.length > 0;
+  // ★ 第二版：顯示筆數
+  if (searchKeyword === "") {
+    memoCount.textContent = `共 ${memos.length} 筆`;
+  } else {
+    memoCount.textContent = `找到 ${visibleMemos.length} / ${memos.length} 筆`;
+  }
+
+  // 列表是空的時候，顯示提示文字（分成兩種情況）
+  if (memos.length === 0) {
+    emptyMessage.textContent = "目前還沒有備忘錄，新增第一筆吧！";
+  } else if (visibleMemos.length === 0) {
+    emptyMessage.textContent = `找不到包含「${searchKeyword}」的備忘錄`;
+  }
+  emptyMessage.hidden = visibleMemos.length > 0;
 }
+
+// =========================================
+// ★ 第二版
+// 5-1. 判斷一筆備忘錄是否符合搜尋關鍵字
+// =========================================
+function matchesSearch(memo) {
+  // 沒有輸入關鍵字 → 全部都符合
+  if (searchKeyword === "") {
+    return true;
+  }
+
+  // toLowerCase() 全部轉小寫再比對，這樣搜尋「sql」也找得到「SQL」
+  const keyword = searchKeyword.toLowerCase();
+  const inTitle = memo.title.toLowerCase().includes(keyword);
+  const inContent = memo.content.toLowerCase().includes(keyword);
+
+  // 標題「或」內容有包含，就算符合
+  return inTitle || inContent;
+}
+
+// ★ 第二版：搜尋框每輸入一個字，就重新篩選一次
+// 用 "input" 事件而不是 "change"：change 要離開輸入框才會觸發，input 是即時的
+searchInput.addEventListener("input", function () {
+  searchKeyword = searchInput.value.trim();
+  renderMemos();
+});
 
 // =========================================
 // ★ 第 5 步新增
@@ -250,6 +297,10 @@ form.addEventListener("submit", function (event) {
 
   // unshift：加到陣列最前面，讓最新的排在第一個
   memos.unshift(newMemo);
+
+  // ★ 第二版：新增後清空搜尋，不然新的這筆可能因為不符合關鍵字而看不到
+  searchInput.value = "";
+  searchKeyword = "";
 
   saveMemos();   // 資料有變動，就存起來
   renderMemos();
