@@ -410,7 +410,7 @@ select:focus {
 /* 標題列：勾選框 + 標題 */
 .title-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* 標題換行時，勾選框對齊第一行（center 會跑到中間） */
   gap: 10px;
   margin-bottom: 8px;
 }
@@ -424,6 +424,7 @@ select:focus {
   height: 18px;
   padding: 0;
   flex-shrink: 0;       /* 標題很長時，勾選框不要被擠扁 */
+  margin-top: 6px;      /* 和標題第一行的文字置中對齊 */
   cursor: pointer;
   accent-color: var(--primary); /* 勾選後的顏色用主色 */
 }
