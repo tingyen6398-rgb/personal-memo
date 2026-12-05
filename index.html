@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <!-- 讓中文正常顯示 -->
+  <meta charset="UTF-8">
+  <!-- 讓手機正確縮放畫面（RWD 必備） -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個人備忘錄</title>
+  <!-- 引入 CSS 樣式 -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== 頁首 ===== -->
+  <header class="header">
+    <h1>📝 個人備忘錄</h1>
+    <p class="subtitle">記下每一個想法</p>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== 新增備忘錄的表單 ===== -->
+    <section class="form-card">
+      <h2>新增備忘錄</h2>
+      <form id="memo-form">
+        <label for="memo-title">標題</label>
+        <input type="text" id="memo-title" placeholder="例如：資料庫期中考" required>
+
+        <label for="memo-content">內容</label>
+        <textarea id="memo-content" rows="4" placeholder="寫下你的備忘內容..." required></textarea>
+
+        <button type="submit" class="btn btn-primary">新增</button>
+      </form>
+    </section>
+
+    <!-- ===== 備忘錄列表 ===== -->
+    <section>
+      <h2 class="list-title">我的備忘錄</h2>
+
+      <!-- 第 3 步之後，這裡的卡片會改由 JavaScript 自動產生 -->
+      <div id="memo-list" class="memo-list">
+
+        <!-- 範例卡片 1 -->
+        <article class="memo-card">
+          <h3 class="memo-title">資料庫期中考</h3>
+          <p class="memo-content">複習 SQL 的 JOIN 和 GROUP BY，第 3 到 6 章。</p>
+          <div class="memo-footer">
+            <span class="memo-time">2026/12/05 14:30</span>
+            <div class="memo-actions">
+              <button class="btn btn-small btn-edit">編輯</button>
+              <button class="btn btn-small btn-delete">刪除</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 範例卡片 2 -->
+        <article class="memo-card">
+          <h3 class="memo-title">買東西</h3>
+          <p class="memo-content">牛奶、雞蛋、筆記本</p>
+          <div class="memo-footer">
+            <span class="memo-time">2026/12/04 09:15</span>
+            <div class="memo-actions">
+              <button class="btn btn-small btn-edit">編輯</button>
+              <button class="btn btn-small btn-delete">刪除</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 範例卡片 3 -->
+        <article class="memo-card">
+          <h3 class="memo-title">作品集點子</h3>
+          <p class="memo-content">做完備忘錄之後，可以試試看天氣查詢網頁，練習串接 API。</p>
+          <div class="memo-footer">
+            <span class="memo-time">2026/12/03 21:00</span>
+            <div class="memo-actions">
+              <button class="btn btn-small btn-edit">編輯</button>
+              <button class="btn btn-small btn-delete">刪除</button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- 沒有任何備忘錄時顯示的提示（目前先隱藏） -->
+      <p id="empty-message" class="empty-message" hidden>目前還沒有備忘錄，新增第一筆吧！</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Personal Memo · Made with HTML, CSS &amp; JavaScript</p>
+  </footer>
+
+</body>
+</html>

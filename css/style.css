@@ -1,0 +1,241 @@
+/* =========================================
+   1. 顏色與共用設定（CSS 變數）
+   之後想換顏色，只要改這裡就好
+   ========================================= */
+:root {
+  --primary: #4a9fe0;        /* 主色：淺藍 */
+  --primary-dark: #2f86c9;   /* 滑鼠移上去時用的深一點的藍 */
+  --primary-light: #e3f1fc;  /* 很淡的藍，用在背景 */
+  --bg: #f4f9fe;             /* 網頁背景 */
+  --card: #ffffff;           /* 卡片背景 */
+  --text: #2c3e50;           /* 主要文字 */
+  --text-light: #7f8c9a;     /* 次要文字（時間等） */
+  --border: #d6e6f5;         /* 邊框 */
+  --danger: #e57373;         /* 刪除按鈕 */
+  --radius: 12px;            /* 圓角大小 */
+  --shadow: 0 2px 8px rgba(74, 159, 224, 0.12);
+}
+
+/* =========================================
+   2. 基本重設
+   ========================================= */
+* {
+  box-sizing: border-box; /* 寬度包含 padding 和 border，比較好計算 */
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* =========================================
+   3. 頁首
+   ========================================= */
+.header {
+  background: linear-gradient(135deg, #6bb6ec, var(--primary));
+  color: white;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.header h1 {
+  font-size: 2rem;
+}
+
+.subtitle {
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+/* =========================================
+   4. 主要內容區
+   ========================================= */
+.container {
+  max-width: 900px;   /* 大螢幕時不要太寬 */
+  margin: 0 auto;     /* 置中 */
+  padding: 30px 20px;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+}
+
+/* =========================================
+   5. 新增表單
+   ========================================= */
+.form-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 36px;
+}
+
+#memo-form {
+  display: flex;
+  flex-direction: column; /* 欄位由上往下排 */
+  gap: 8px;
+}
+
+label {
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical; /* textarea 只能上下拉 */
+}
+
+/* 點進輸入框時，邊框變藍色 */
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* =========================================
+   6. 按鈕
+   ========================================= */
+.btn {
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.2s;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: white;
+  padding: 10px;
+  font-size: 1rem;
+  margin-top: 8px;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-dark);
+}
+
+.btn-small {
+  padding: 4px 12px;
+  font-size: 0.85rem;
+}
+
+.btn-edit {
+  background-color: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.btn-edit:hover {
+  background-color: #cde5f8;
+}
+
+.btn-delete {
+  background-color: #fdecec;
+  color: var(--danger);
+}
+
+.btn-delete:hover {
+  background-color: #fadbdb;
+}
+
+/* =========================================
+   7. 備忘錄列表（用 Grid 排成卡片）
+   ========================================= */
+.memo-list {
+  display: grid;
+  /* 每張卡片至少 250px 寬，空間夠就自動多排幾欄 */
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.memo-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--primary);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s;
+}
+
+/* 滑鼠移到卡片上時，稍微浮起來 */
+.memo-card:hover {
+  transform: translateY(-3px);
+}
+
+.memo-title {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+.memo-content {
+  flex-grow: 1;          /* 內容撐滿，讓底部對齊 */
+  white-space: pre-wrap; /* 保留使用者輸入的換行 */
+  margin-bottom: 16px;
+}
+
+.memo-footer {
+  display: flex;
+  justify-content: space-between; /* 時間在左、按鈕在右 */
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.memo-time {
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+.memo-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.empty-message {
+  text-align: center;
+  color: var(--text-light);
+  padding: 40px 0;
+}
+
+/* =========================================
+   8. 頁尾
+   ========================================= */
+.footer {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.85rem;
+  padding: 20px;
+}
+
+/* =========================================
+   9. 手機版（螢幕寬度 600px 以下）
+   ========================================= */
+@media (max-width: 600px) {
+  .header {
+    padding: 28px 16px;
+  }
+
+  .header h1 {
+    font-size: 1.6rem;
+  }
+
+  .form-card {
+    padding: 18px;
+  }
+}
