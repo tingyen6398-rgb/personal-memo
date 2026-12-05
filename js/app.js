@@ -2,8 +2,11 @@
 // 1. 取得網頁上會用到的元素
 // =========================================
 const form = document.getElementById("memo-form");
+const formTitle = document.getElementById("form-title");   // ★ 第 5 步新增
 const titleInput = document.getElementById("memo-title");
 const contentInput = document.getElementById("memo-content");
+const submitBtn = document.getElementById("submit-btn");   // ★ 第 5 步新增
+const cancelBtn = document.getElementById("cancel-btn");   // ★ 第 5 步新增
 const memoList = document.getElementById("memo-list");
 const emptyMessage = document.getElementById("empty-message");
 
@@ -17,6 +20,10 @@ const STORAGE_KEY = "personal-memos";
 
 // 網頁打開時，從 localStorage 讀取之前存的資料
 let memos = loadMemos();
+
+// ★ 第 5 步新增：目前正在編輯哪一筆（存它的 id）
+//   null 代表沒有在編輯，表單是「新增模式」
+let editingId = null;
 
 // =========================================
 // 2-1. 從 localStorage 讀取資料
@@ -65,6 +72,11 @@ function createMemoCard(memo) {
   const card = document.createElement("article");
   card.className = "memo-card";
 
+  // ★ 第 5 步新增：正在編輯的卡片加上 editing 樣式
+  if (memo.id === editingId) {
+    card.classList.add("editing");
+  }
+
   const title = document.createElement("h3");
   title.className = "memo-title";
   // 用 textContent 而不是 innerHTML：
@@ -82,16 +94,33 @@ function createMemoCard(memo) {
   time.className = "memo-time";
   time.textContent = memo.createdAt;
 
+  // ★ 第 5 步新增：編輯過的話，顯示「（已編輯）」，滑鼠移上去可以看到編輯時間
+  if (memo.updatedAt) {
+    const edited = document.createElement("span");
+    edited.className = "memo-edited";
+    edited.textContent = "（已編輯）";
+    edited.title = "編輯於 " + memo.updatedAt;
+    time.appendChild(edited);
+  }
+
   const actions = document.createElement("div");
   actions.className = "memo-actions";
 
   const editBtn = document.createElement("button");
   editBtn.className = "btn btn-small btn-edit";
   editBtn.textContent = "編輯";
+  // ★ 第 5 步新增：按下「編輯」
+  editBtn.addEventListener("click", function () {
+    startEdit(memo);
+  });
 
   const deleteBtn = document.createElement("button");
   deleteBtn.className = "btn btn-small btn-delete";
   deleteBtn.textContent = "刪除";
+  // ★ 第 5 步新增：按下「刪除」
+  deleteBtn.addEventListener("click", function () {
+    deleteMemo(memo.id);
+  });
 
   // 把元素一層一層組裝起來
   actions.append(editBtn, deleteBtn);
@@ -117,7 +146,70 @@ function renderMemos() {
 }
 
 // =========================================
-// 6. 表單送出時：新增一筆備忘錄
+// ★ 第 5 步新增
+// 6. 刪除一筆備忘錄
+// =========================================
+function deleteMemo(id) {
+  // confirm 會跳出「確定 / 取消」視窗，按確定回傳 true
+  if (!confirm("確定要刪除這筆備忘錄嗎？")) {
+    return;
+  }
+
+  // filter：留下 id「不等於」要刪除的那些，等於把那一筆濾掉
+  memos = memos.filter(function (memo) {
+    return memo.id !== id;
+  });
+
+  // 如果刪掉的剛好是正在編輯的那筆，就結束編輯模式
+  if (id === editingId) {
+    cancelEdit();
+  }
+
+  saveMemos();
+  renderMemos();
+}
+
+// =========================================
+// ★ 第 5 步新增
+// 7. 進入編輯模式：把資料填回表單
+// =========================================
+function startEdit(memo) {
+  editingId = memo.id;
+
+  titleInput.value = memo.title;
+  contentInput.value = memo.content;
+
+  // 切換表單的文字和按鈕
+  formTitle.textContent = "編輯備忘錄";
+  submitBtn.textContent = "儲存修改";
+  cancelBtn.hidden = false;
+
+  renderMemos(); // 重新畫，讓正在編輯的卡片顯示 editing 樣式
+
+  // 捲動到表單，並把游標放進標題欄
+  form.scrollIntoView({ behavior: "smooth" });
+  titleInput.focus();
+}
+
+// =========================================
+// ★ 第 5 步新增
+// 8. 離開編輯模式：表單恢復成「新增模式」
+// =========================================
+function cancelEdit() {
+  editingId = null;
+
+  form.reset();
+  formTitle.textContent = "新增備忘錄";
+  submitBtn.textContent = "新增";
+  cancelBtn.hidden = true;
+
+  renderMemos();
+}
+
+cancelBtn.addEventListener("click", cancelEdit);
+
+// =========================================
+// 9. 表單送出時：新增或儲存修改
 // =========================================
 form.addEventListener("submit", function (event) {
   // 表單預設送出後會重新整理頁面，這行可以阻止它
@@ -127,12 +219,28 @@ form.addEventListener("submit", function (event) {
   const title = titleInput.value.trim();
   const content = contentInput.value.trim();
 
-  // 只輸入空白的話，不新增
+  // 只輸入空白的話，不處理
   if (title === "" || content === "") {
     alert("標題和內容都要填寫喔！");
     return;
   }
 
+  if (editingId !== null) {
+    // ★ 第 5 步新增：編輯模式 → 找到那一筆，更新內容
+    // find：找出第一個符合條件的項目
+    const memo = memos.find(function (m) {
+      return m.id === editingId;
+    });
+    memo.title = title;
+    memo.content = content;
+    memo.updatedAt = formatDate(new Date());
+
+    saveMemos();
+    cancelEdit(); // 回到新增模式（裡面會清空表單並重新畫列表）
+    return;
+  }
+
+  // 新增模式 → 建立一筆新的備忘錄
   const newMemo = {
     id: Date.now(), // 用目前時間的毫秒數當作唯一編號
     title: title,
@@ -152,6 +260,6 @@ form.addEventListener("submit", function (event) {
 });
 
 // =========================================
-// 7. 網頁一打開，根據讀取到的資料畫出列表
+// 10. 網頁一打開，根據讀取到的資料畫出列表
 // =========================================
 renderMemos();
